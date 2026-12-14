@@ -1,6 +1,6 @@
 // ===================================================================
 // == SISTEMA DE FOTOS Y ENTREGAS — APLICACIÓN WEB                  ==
-// == v4.0 — 2026-12-14                                             ==
+// == v4.0.1 — 2026-12-14 (búsqueda rápida)                         ==
 // ===================================================================
 // Escribe en el libro "Log REG V2" (pestaña "Registros").
 //
@@ -30,7 +30,7 @@ const SPREADSHEET_ID = '115hygvTHMNtF0KuQ3AcUgbhjA-WO1Nga3Kjra4wBZX0';
 const SHEET_NAME = 'Registros';
 const DRIVE_PARENT_FOLDER_ID = '1EzTOMUMHzwF2l_dzvh9XxJPXMsoqqRY6';
 const DRIVE_SUB_FOLDER_NAME = 'Fotos NV';
-const VERSION_FOTOS_ENTREGAS = '4.0';
+const VERSION_FOTOS_ENTREGAS = '4.0.1';
 
 // --- NOMBRES DE COLUMNAS CLAVE ---
 const NV_NUMERO_COL_NAME = "Numero NV";         // Columna B
@@ -169,22 +169,25 @@ function indiceColumna_(headers, nombres) {
  * Se llama SIEMPRE justo antes de escribir, nunca se reutiliza una fila guardada.
  */
 function buscarFila_(sheet, headers, numero) {
-  const buscado = normalizarTexto_(numero);
+  const buscado = String(numero == null ? '' : numero).trim();
   if (!buscado) return null;
   const iNv = headers.indexOf(NV_NUMERO_COL_NAME);
   const iNv2 = headers.indexOf(PEDIDO_NUMERO_COL_NAME);
   if (iNv === -1 && iNv2 === -1) throw new Error('No se encontraron las columnas "Numero NV" ni "Numero NV 2".');
   const ultimaFila = sheet.getLastRow();
   if (ultimaFila < 2) return null;
-  const ancho = Math.max(COLUMNAS_BUSQUEDA, iNv + 1, iNv2 + 1);
-  const valores = sheet.getRange(2, 1, ultimaFila - 1, ancho).getValues();
-  for (let i = 0; i < valores.length; i++) {
-    const nv = iNv !== -1 ? String(valores[i][iNv]).trim() : '';
-    const nv2 = iNv2 !== -1 ? String(valores[i][iNv2]).trim() : '';
-    if (nv && normalizarTexto_(nv) === buscado) return { fila: i + 2, numero: nv, tipo: 'NV' };
-    if (nv2 && normalizarTexto_(nv2) === buscado) return { fila: i + 2, numero: nv2, tipo: 'NV2' };
-  }
-  return null;
+  // v4.0.1 — Búsqueda rápida con TextFinder (antes se leía todo el log: ~20 s).
+  // Igual que antes: gana la fila de más arriba; si en esa fila calza "Numero NV", es NV.
+  const candidatos = [];
+  [[iNv, 'NV'], [iNv2, 'NV2']].forEach(([col, tipo]) => {
+    if (col === -1) return;
+    const celda = sheet.getRange(2, col + 1, ultimaFila - 1, 1)
+      .createTextFinder(buscado).matchCase(false).matchEntireCell(true).findNext();
+    if (celda) candidatos.push({ fila: celda.getRow(), numero: String(celda.getDisplayValue()).trim(), tipo: tipo });
+  });
+  if (!candidatos.length) return null;
+  candidatos.sort((a, b) => a.fila - b.fila || (a.tipo === 'NV' ? -1 : 1));
+  return candidatos[0];
 }
 
 /** URL de una celda con =HYPERLINK("url";"texto") o con la URL escrita. */

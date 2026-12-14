@@ -9,3 +9,7 @@ BUSQUEDA
 - `apps-script/Codigo.gs`: el código de la aplicación web "Sistema de Fotos y Entregas" (Apps Script) que
   usa `fotos-entregas.html`. Copia de referencia: el que corre es el de Apps Script. La entrega y las fotos
   se escriben buscando el registro por su número justo antes de guardar (no por la fila), con candado.
+
+- `apps-script/respaldo-v3.0/`: copia de la versión 3.0 que estaba antes (Código.gs e Index.html), por si hay que volver atrás.
+
+Publicado en el proyecto de Apps Script **ENTREGAS MAS ACTUALIZACION**, implementación AKfycbw9YPVx… (el link de siempre).

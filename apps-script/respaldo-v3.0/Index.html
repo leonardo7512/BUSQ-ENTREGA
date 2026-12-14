@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Actualizar Fotos y Entregas v3.0</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 700px;
+      margin: 20px auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .tabs {
+      display: flex;
+      margin-bottom: 30px;
+      border-bottom: 2px solid #ddd;
+    }
+    .tab {
+      flex: 1;
+      padding: 15px;
+      text-align: center;
+      cursor: pointer;
+      background: #f0f0f0;
+      border: 1px solid #ddd;
+      border-bottom: none;
+      margin-right: 5px;
+      transition: all 0.3s;
+    }
+    .tab:last-child {
+      margin-right: 0;
+    }
+    .tab.active {
+      background: white;
+      border-top: 3px solid #4CAF50;
+      font-weight: bold;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #555;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 5px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #4CAF50;
+    }
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+      width: 100%;
+    }
+    .file-input-button {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      background-color: #f0f0f0;
+      border: 2px dashed #999;
+      border-radius: 5px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .file-input-button:hover {
+      background-color: #e0e0e0;
+      border-color: #666;
+    }
+    input[type="file"] {
+      position: absolute;
+      left: -9999px;
+    }
+    .file-name {
+      margin-top: 5px;
+      font-size: 14px;
+      color: #666;
+    }
+    button {
+      width: 100%;
+      padding: 12px 20px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      margin-top: 10px;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    button:disabled {
+      background-color: #cccccc;
+      cursor: not-allowed;
+    }
+    .loading {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+    }
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #4CAF50;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .message {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 5px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .help-text {
+      font-size: 12px;
+      color: #666;
+      margin-top: 5px;
+    }
+    .section-title {
+      font-size: 14px;
+      color: #888;
+      margin-top: 10px;
+      margin-bottom: 5px;
+      font-style: italic;
+    }
+    optgroup {
+      font-weight: bold;
+      color: #333;
+    }
+    .search-button {
+      background-color: #2196F3;
+      margin-top: 10px;
+    }
+    .search-button:hover {
+      background-color: #0b7dda;
+    }
+    .record-info {
+      background: #f0f8ff;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      border: 1px solid #b0d4f1;
+      display: none;
+    }
+    .record-info h3 {
+      margin-top: 0;
+      color: #1976d2;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 5px 0;
+    }
+    .info-label {
+      font-weight: bold;
+      color: #555;
+    }
+    .delivery-form {
+      display: none;
+      background: #f9f9f9;
+      padding: 20px;
+      border-radius: 5px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📸 Sistema de Fotos y Entregas v3.0</h1>
+    
+    <div class="tabs">
+      <div class="tab active" onclick="showTab('photo')">Actualizar Fotos</div>
+      <div class="tab" onclick="showTab('delivery')">Registrar Entrega</div>
+    </div>
+    
+    <!-- TAB DE ACTUALIZAR FOTOS -->
+    <div id="photo-tab" class="tab-content active">
+      <form id="photoUpdateForm">
+        <div class="form-group">
+          <label for="searchId">Número de Registro (NV o NV2):</label>
+          <input type="text" id="searchId" name="searchId" placeholder="Ej: 24130, 24121, etc." required>
+          <div class="help-text">Ingresa el número que aparece en "Numero NV" o "Numero NV 2"</div>
+        </div>
+        
+        <div class="form-group">
+          <label for="photoColumn">Selecciona qué foto actualizar:</label>
+          <select id="photoColumn" name="photoColumn" required>
+            <option value="">-- Selecciona una columna --</option>
+            
+            <optgroup label="Fotos NV (Primera sección)">
+              <option value="Foto NV 1 Link">Foto NV 1</option>
+              <option value="Foto NV 2 Link">Foto NV 2</option>
+              <option value="Foto NV 3 Link">Foto NV 3</option>
+            </optgroup>
+            
+            <optgroup label="Documentos y Fotos Adicionales">
+              <option value="Doc PPAL">Documento Principal</option>
+              <option value="Foto 1">Foto 1</option>
+              <option value="Foto 2">Foto 2</option>
+              <option value="Foto 3">Foto 3</option>
+              <option value="Foto 4">Foto 4</option>
+              <option value="Foto 5">Foto 5</option>
+              <option value="Foto 6">Foto 6</option>
+              <option value="Foto 7">Foto 7</option>
+              <option value="Foto 8">Foto 8</option>
+              <option value="Foto 9">Foto 9</option>
+              <option value="Foto 10">Foto 10</option>
+            </optgroup>
+            
+            <optgroup label="Fotos de Entrega">
+              <option value="FOTO 1 ENTREG">Foto Entrega 1</option>
+              <option value="FOTO 2 ENT">Foto Entrega 2</option>
+              <option value="FOTO 3 ENT">Foto Entrega 3</option>
+            </optgroup>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="fileInput">Selecciona la imagen:</label>
+          <div class="file-input-wrapper">
+            <label for="fileInput" class="file-input-button">
+              📁 Seleccionar archivo de imagen
+            </label>
+            <input type="file" id="fileInput" name="fileInput" accept="image/*" required>
+          </div>
+          <div class="file-name" id="fileName"></div>
+        </div>
+        
+        <button type="submit" id="submitBtn">Actualizar Foto</button>
+      </form>
+    </div>
+    
+    <!-- TAB DE REGISTRAR ENTREGA -->
+    <div id="delivery-tab" class="tab-content">
+      <div class="form-group">
+        <label for="deliverySearchId">Número de Pedido/NV para Entregar:</label>
+        <input type="text" id="deliverySearchId" placeholder="Ej: 25200, NV123, etc.">
+        <div class="help-text">Busca en "Numero NV" (columna B) o "Numero NV 2" (columna K)</div>
+        <button type="button" class="search-button" onclick="searchForDelivery()">🔍 Buscar Pedido</button>
+      </div>
+      
+      <div id="recordInfo" class="record-info">
+        <h3>Información del Pedido</h3>
+        <div id="recordDetails"></div>
+      </div>
+      
+      <form id="deliveryForm" class="delivery-form">
+        <input type="hidden" id="deliveryRowIndex">
+        <input type="hidden" id="deliveryRecordId">
+        
+        <h3>Datos de Entrega</h3>
+        
+        <div class="form-group">
+          <label for="entregadoPor">Entregado por:</label>
+          <input type="text" id="entregadoPor" required placeholder="Nombre de quien entrega">
+        </div>
+        
+        <div class="form-group">
+          <label for="recibidoPor">Recibido por (Nombre y RUT):</label>
+          <input type="text" id="recibidoPor" required placeholder="Ej: Juan Pérez - 12.345.678-9">
+        </div>
+        
+        <div class="form-group">
+          <label for="deliveryPhoto1">Foto Entrega 1 (Obligatoria):</label>
+          <div class="file-input-wrapper">
+            <label for="deliveryPhoto1" class="file-input-button">
+              📷 Seleccionar Foto 1
+            </label>
+            <input type="file" id="deliveryPhoto1" accept="image/*" required>
+          </div>
+          <div class="file-name" id="deliveryFileName1"></div>
+        </div>
+        
+        <div class="form-group">
+          <label for="deliveryPhoto2">Foto Entrega 2 (Opcional):</label>
+          <div class="file-input-wrapper">
+            <label for="deliveryPhoto2" class="file-input-button">
+              📷 Seleccionar Foto 2
+            </label>
+            <input type="file" id="deliveryPhoto2" accept="image/*">
+          </div>
+          <div class="file-name" id="deliveryFileName2"></div>
+        </div>
+        
+        <div class="form-group">
+          <label for="deliveryPhoto3">Foto Entrega 3 (Opcional):</label>
+          <div class="file-input-wrapper">
+            <label for="deliveryPhoto3" class="file-input-button">
+              📷 Seleccionar Foto 3
+            </label>
+            <input type="file" id="deliveryPhoto3" accept="image/*">
+          </div>
+          <div class="file-name" id="deliveryFileName3"></div>
+        </div>
+        
+        <button type="submit" id="submitDeliveryBtn">💾 Guardar Entrega</button>
+      </form>
+    </div>
+    
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Procesando... Por favor espera</p>
+    </div>
+    
+    <div id="message"></div>
+  </div>
+
+  <script>
+    // Función para cambiar entre tabs
+    function showTab(tabName) {
+      // Ocultar todos los tabs
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      
+      // Mostrar el tab seleccionado
+      if (tabName === 'photo') {
+        document.getElementById('photo-tab').classList.add('active');
+        document.querySelectorAll('.tab')[0].classList.add('active');
+      } else {
+        document.getElementById('delivery-tab').classList.add('active');
+        document.querySelectorAll('.tab')[1].classList.add('active');
+      }
+      
+      // Limpiar mensajes
+      document.getElementById('message').innerHTML = '';
+    }
+    
+    // Mostrar nombre del archivo seleccionado para fotos
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+      const fileName = e.target.files[0]?.name || '';
+      document.getElementById('fileName').textContent = fileName ? `Archivo: ${fileName}` : '';
+    });
+    
+    // Mostrar nombres de archivos para entrega
+    document.getElementById('deliveryPhoto1').addEventListener('change', function(e) {
+      const fileName = e.target.files[0]?.name || '';
+      document.getElementById('deliveryFileName1').textContent = fileName ? `Archivo: ${fileName}` : '';
+    });
+    
+    document.getElementById('deliveryPhoto2').addEventListener('change', function(e) {
+      const fileName = e.target.files[0]?.name || '';
+      document.getElementById('deliveryFileName2').textContent = fileName ? `Archivo: ${fileName}` : '';
+    });
+    
+    document.getElementById('deliveryPhoto3').addEventListener('change', function(e) {
+      const fileName = e.target.files[0]?.name || '';
+      document.getElementById('deliveryFileName3').textContent = fileName ? `Archivo: ${fileName}` : '';
+    });
+    
+    // Manejar envío del formulario de fotos
+    document.getElementById('photoUpdateForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const searchId = document.getElementById('searchId').value;
+      const photoColumn = document.getElementById('photoColumn').value;
+      const fileInput = document.getElementById('fileInput');
+      const file = fileInput.files[0];
+      
+      if (!file) {
+        showMessage('Por favor selecciona un archivo de imagen.', 'error');
+        return;
+      }
+      
+      if (!file.type.startsWith('image/')) {
+        showMessage('Por favor selecciona un archivo de imagen válido.', 'error');
+        return;
+      }
+      
+      showLoading(true);
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const base64Data = e.target.result.split(',')[1];
+        
+        const formData = {
+          searchId: searchId,
+          photoColumn: photoColumn,
+          fileInput: {
+            fileName: file.name,
+            mimeType: file.type,
+            base64Data: base64Data
+          }
+        };
+        
+        google.script.run
+          .withSuccessHandler(handlePhotoSuccess)
+          .withFailureHandler(handleError)
+          .processPhotoUpdate(formData);
+      };
+      
+      reader.readAsDataURL(file);
+    });
+    
+    // Buscar pedido para entrega
+    function searchForDelivery() {
+      const searchId = document.getElementById('deliverySearchId').value.trim();
+      
+      if (!searchId) {
+        showMessage('Por favor ingresa un número de pedido para buscar.', 'error');
+        return;
+      }
+      
+      showLoading(true);
+      document.getElementById('recordInfo').style.display = 'none';
+      document.getElementById('deliveryForm').style.display = 'none';
+      
+      google.script.run
+        .withSuccessHandler(handleSearchSuccess)
+        .withFailureHandler(handleError)
+        .searchRecordForDelivery(searchId);
+    }
+    
+    // Manejar resultado de búsqueda
+    function handleSearchSuccess(response) {
+      showLoading(false);
+      
+      if (response.success) {
+        // Mostrar información del registro
+        document.getElementById('recordInfo').style.display = 'block';
+        document.getElementById('recordDetails').innerHTML = `
+          <div class="info-row">
+            <span class="info-label">Número:</span>
+            <span>${response.data.recordId}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Tipo:</span>
+            <span>${response.data.recordType}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Fila:</span>
+            <span>${response.data.rowIndex}</span>
+          </div>
+          ${response.data.cliente ? `
+          <div class="info-row">
+            <span class="info-label">Cliente:</span>
+            <span>${response.data.cliente}</span>
+          </div>` : ''}
+          ${response.data.armadoPor ? `
+          <div class="info-row">
+            <span class="info-label">Armado por:</span>
+            <span>${response.data.armadoPor}</span>
+          </div>` : ''}
+        `;
+        
+        // Guardar datos para el envío
+        document.getElementById('deliveryRowIndex').value = response.data.rowIndex;
+        document.getElementById('deliveryRecordId').value = response.data.recordId;
+        
+        // Verificar si ya fue entregado
+        if (response.data.yaEntregado) {
+          showMessage(`Este pedido ya fue entregado por: ${response.data.entregadoPor}`, 'error');
+        } else {
+          // Mostrar formulario de entrega
+          document.getElementById('deliveryForm').style.display = 'block';
+          showMessage('Pedido encontrado. Complete los datos de entrega.', 'success');
+        }
+      } else {
+        showMessage(response.message, 'error');
+      }
+    }
+    
+    // Manejar envío del formulario de entrega
+    document.getElementById('deliveryForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const entregadoPor = document.getElementById('entregadoPor').value.trim();
+      const recibidoPor = document.getElementById('recibidoPor').value.trim();
+      const photo1 = document.getElementById('deliveryPhoto1').files[0];
+      const photo2 = document.getElementById('deliveryPhoto2').files[0];
+      const photo3 = document.getElementById('deliveryPhoto3').files[0];
+      
+      if (!photo1) {
+        showMessage('La Foto 1 es obligatoria para registrar la entrega.', 'error');
+        return;
+      }
+      
+      showLoading(true);
+      
+      // Procesar fotos
+      const photoPromises = [];
+      
+      // Foto 1 (obligatoria)
+      photoPromises.push(readFileAsBase64(photo1));
+      
+      // Foto 2 (opcional)
+      if (photo2) {
+        photoPromises.push(readFileAsBase64(photo2));
+      } else {
+        photoPromises.push(Promise.resolve(null));
+      }
+      
+      // Foto 3 (opcional)
+      if (photo3) {
+        photoPromises.push(readFileAsBase64(photo3));
+      } else {
+        photoPromises.push(Promise.resolve(null));
+      }
+      
+      Promise.all(photoPromises).then(photos => {
+        const deliveryData = {
+          rowIndex: parseInt(document.getElementById('deliveryRowIndex').value),
+          recordId: document.getElementById('deliveryRecordId').value,
+          entregadoPor: entregadoPor,
+          recibidoPor: recibidoPor,
+          photos: photos.filter(p => p !== null)
+        };
+        
+        google.script.run
+          .withSuccessHandler(handleDeliverySuccess)
+          .withFailureHandler(handleError)
+          .processDeliveryUpdate(deliveryData);
+      });
+    });
+    
+    // Función auxiliar para leer archivo como base64
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const base64Data = e.target.result.split(',')[1];
+          resolve({
+            fileName: file.name,
+            mimeType: file.type,
+            base64Data: base64Data
+          });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+    
+    // Manejar éxito de actualización de foto
+    function handlePhotoSuccess(response) {
+      showLoading(false);
+      
+      if (response.success) {
+        showMessage(response.message, 'success');
+        document.getElementById('photoUpdateForm').reset();
+        document.getElementById('fileName').textContent = '';
+      } else {
+        showMessage(response.message, 'error');
+      }
+    }
+    
+    // Manejar éxito de entrega
+    function handleDeliverySuccess(response) {
+      showLoading(false);
+      
+      if (response.success) {
+        showMessage(response.message, 'success');
+        // Limpiar formularios
+        document.getElementById('deliverySearchId').value = '';
+        document.getElementById('deliveryForm').reset();
+        document.getElementById('recordInfo').style.display = 'none';
+        document.getElementById('deliveryForm').style.display = 'none';
+        document.getElementById('deliveryFileName1').textContent = '';
+        document.getElementById('deliveryFileName2').textContent = '';
+        document.getElementById('deliveryFileName3').textContent = '';
+      } else {
+        showMessage(response.message, 'error');
+      }
+    }
+    
+    // Manejar errores
+    function handleError(error) {
+      showLoading(false);
+      showMessage('Error: ' + error.message, 'error');
+      console.error('Error:', error);
+    }
+    
+    // Mostrar/ocultar loading
+    function showLoading(show) {
+      document.getElementById('loading').style.display = show ? 'block' : 'none';
+      document.getElementById('submitBtn').disabled = show;
+      document.getElementById('submitDeliveryBtn').disabled = show;
+    }
+    
+    // Mostrar mensaje
+    function showMessage(text, type) {
+      const messageDiv = document.getElementById('message');
+      messageDiv.innerHTML = `<div class="message ${type}">${text}</div>`;
+      
+      setTimeout(() => {
+        messageDiv.innerHTML = '';
+      }, 10000);
+    }
+  </script>
+</body>
+</html>
