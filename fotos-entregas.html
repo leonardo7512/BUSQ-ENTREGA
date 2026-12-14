@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5257">
+<title>Fotos y Entregas · AROMAKER</title>
+<style>
+  :root {
+    --bg: #eef2f3; --card: #ffffff; --text: #1d2327; --muted: #67737a; --line: #dde4e7;
+    --brand: #0f5257; --brand-2: #157a80; --ok: #157347; --ok-bg: #e3f4ea; --warn: #8a5a00;
+    --warn-bg: #fff3d6; --err: #a3261c; --err-bg: #fde8e6; --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; }
+  button, input, select { font: inherit; }
+  .top { position: sticky; top: 0; z-index: 20; background: var(--brand); color: #fff;
+    padding: calc(12px + env(safe-area-inset-top)) 16px 14px; box-shadow: 0 2px 12px rgba(0,0,0,.18); }
+  .top h1 { margin: 0 0 10px; font-size: 18px; font-weight: 700; letter-spacing: .2px; }
+  .top h1 span { opacity: .75; font-weight: 500; font-size: 13px; margin-left: 6px; }
+  .buscar { display: flex; gap: 8px; }
+  .buscar input { flex: 1; min-width: 0; border: 0; border-radius: 12px; padding: 12px 14px; font-size: 18px;
+    background: #fff; color: var(--text); }
+  .buscar button { border: 0; border-radius: 12px; padding: 0 18px; background: #f4b942; color: #2b1d00;
+    font-weight: 700; font-size: 16px; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 14px 14px 120px; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .vacio { text-align: center; color: var(--muted); padding: 40px 16px; }
+  .vacio .ico { font-size: 44px; }
+  .reg-num { font-size: 24px; font-weight: 800; margin: 0; }
+  .reg-sub { color: var(--muted); font-size: 14px; margin: 2px 0 10px; }
+  .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 14px; }
+  .datos div b { display: block; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; }
+  .estado { display: inline-block; margin-top: 12px; padding: 6px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .estado.ok { background: var(--ok-bg); color: var(--ok); }
+  .estado.pend { background: var(--warn-bg); color: var(--warn); }
+  .tabs { display: flex; background: #dfe7ea; border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+  .tabs button { flex: 1; border: 0; background: transparent; padding: 11px 8px; border-radius: 9px; font-weight: 700; color: var(--muted); }
+  .tabs button.activo { background: #fff; color: var(--brand); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  .ayuda { color: var(--muted); font-size: 13px; margin: -4px 0 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 13px; font-size: 14px; font-weight: 600; color: var(--text); }
+  .chip.activo { border-color: var(--brand); background: #e4f1f1; color: var(--brand); }
+  .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn { border: 0; border-radius: 12px; padding: 13px 12px; font-weight: 700; font-size: 15px; display: flex;
+    align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+  .btn.sec { background: #e4f1f1; color: var(--brand); }
+  .btn.pri { background: var(--brand); color: #fff; width: 100%; font-size: 17px; padding: 15px; }
+  .btn:disabled { opacity: .45; }
+  input[type=file] { display: none; }
+  .lista { display: grid; gap: 10px; margin: 12px 0; }
+  .item { display: grid; grid-template-columns: 72px 1fr auto; gap: 10px; align-items: center; border: 1px solid var(--line);
+    border-radius: 12px; padding: 8px; }
+  .item img { width: 72px; height: 72px; object-fit: cover; border-radius: 9px; background: #eee; }
+  .item select { width: 100%; border: 1.5px solid var(--line); border-radius: 10px; padding: 9px; background: #fff; }
+  .item .nota { font-size: 12px; margin-top: 4px; color: var(--warn); }
+  .item .nota.err { color: var(--err); }
+  .item .quitar { border: 0; background: var(--err-bg); color: var(--err); border-radius: 10px; width: 38px; height: 38px; font-size: 18px; }
+  .campo { margin-bottom: 12px; }
+  .campo label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .campo input[type=text] { width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; font-size: 16px; }
+  .grupo-fotos { margin-top: 6px; }
+  .grupo-fotos h3 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; margin: 14px 0 8px; }
+  .miniaturas { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+  .mini { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #f7f9fa; text-decoration: none; color: var(--text); }
+  .mini .img { height: 80px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #b5c0c5; background: #f1f4f5; }
+  .mini .img img { width: 100%; height: 80px; object-fit: cover; display: block; }
+  .mini .t { font-size: 11px; padding: 5px 6px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini.vacia { opacity: .55; }
+  .aviso { border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 15px; line-height: 1.4; white-space: pre-line; }
+  .aviso.ok { background: var(--ok-bg); color: var(--ok); }
+  .aviso.err { background: var(--err-bg); color: var(--err); }
+  .aviso.warn { background: var(--warn-bg); color: var(--warn); }
+  .cargando { position: fixed; inset: 0; background: rgba(15,30,33,.55); display: none; align-items: center; justify-content: center; z-index: 50; }
+  .cargando .caja { background: #fff; border-radius: 16px; padding: 22px 26px; text-align: center; min-width: 220px; }
+  .spinner { width: 38px; height: 38px; border: 4px solid #d9e6e7; border-top-color: var(--brand); border-radius: 50%;
+    margin: 0 auto 12px; animation: g 1s linear infinite; }
+  @keyframes g { to { transform: rotate(360deg); } }
+  .pie { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(238,242,243,.96); border-top: 1px solid var(--line); display: none; }
+  .pie .in { max-width: 720px; margin: 0 auto; }
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <h1>📸 Fotos y Entregas <span>v4.0</span></h1>
+    <form class="buscar" id="formBuscar" autocomplete="off">
+      <input id="numero" type="text" inputmode="text" placeholder="Número de NV o de pedido" enterkeyhint="search">
+      <button type="submit">Buscar</button>
+    </form>
+  </div>
+
+  <div class="wrap">
+    <div id="aviso"></div>
+
+    <div id="inicio" class="card vacio">
+      <div class="ico">🔎</div>
+      <p>Busca una NV o un pedido (Mercado Libre, web, Falabella…) para cambiar sus fotos o registrar la entrega.</p>
+    </div>
+
+    <div id="registro" class="oculto">
+      <div class="card" id="fichaRegistro"></div>
+
+      <div class="tabs">
+        <button type="button" id="tabFotos" class="activo">📷 Fotos</button>
+        <button type="button" id="tabEntrega">📦 Entrega</button>
+      </div>
+
+      <!-- ===== FOTOS ===== -->
+      <div id="panelFotos">
+        <div class="card">
+          <h2>Subir fotos en bloque</h2>
+          <p class="ayuda">Elige el grupo y selecciona varias fotos a la vez: se ordenan solas (1, 2, 3…). Puedes cambiar la columna de cada una antes de subir.</p>
+          <div class="chips" id="bloques"></div>
+          <div class="botones">
+            <label class="btn sec" for="fotosGaleria">🖼️ Elegir fotos</label>
+            <label class="btn sec" for="fotosCamara">📷 Tomar foto</label>
+          </div>
+          <input type="file" id="fotosGaleria" accept="image/*" multiple>
+          <input type="file" id="fotosCamara" accept="image/*" capture="environment">
+          <div class="lista" id="listaFotos"></div>
+        </div>
+
+        <div class="card">
+          <h2>Fotos actuales</h2>
+          <div id="fotosActuales"></div>
+        </div>
+      </div>
+
+      <!-- ===== ENTREGA ===== -->
+      <div id="panelEntrega" class="oculto">
+        <div class="card" id="cardEntrega">
+          <h2>Registrar entrega</h2>
+          <div class="campo">
+            <label for="entregadoPor">Entregado por</label>
+            <input type="text" id="entregadoPor" placeholder="Nombre de quien entrega" autocomplete="name">
+          </div>
+          <div class="campo">
+            <label for="recibidoPor">Recibido por (nombre y RUT)</label>
+            <input type="text" id="recibidoPor" placeholder="Ej: Juan Pérez - 12.345.678-9">
+          </div>
+          <p class="ayuda" style="margin-top:4px">Hasta 3 fotos. La primera es obligatoria.</p>
+          <div class="botones">
+            <label class="btn sec" for="entregaGaleria">🖼️ Elegir fotos</label>
+            <label class="btn sec" for="entregaCamara">📷 Tomar foto</label>
+          </div>
+          <input type="file" id="entregaGaleria" accept="image/*" multiple>
+          <input type="file" id="entregaCamara" accept="image/*" capture="environment">
+          <div class="lista" id="listaEntrega"></div>
+        </div>
+        <div class="card oculto" id="cardEntregado"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pie" id="pie"><div class="in"><button type="button" class="btn pri" id="btnGuardar">Subir</button></div></div>
+
+  <div class="cargando" id="cargando"><div class="caja"><div class="spinner"></div><div id="cargandoTexto">Procesando…</div></div></div>
+
+<script>
+  // URL de la aplicación web de Apps Script "Sistema de Fotos y Entregas" (termina en /exec).
+  const SCRIPT_URL = "PEGAR_AQUI_LA_URL_EXEC";
+
+  const LADO_MAXIMO = 1600;   // px del lado mayor de cada foto antes de subirla
+  const CALIDAD_JPEG = 0.8;
+
+  const BLOQUES = [
+    { id: "nv", nombre: "Fotos NV 1–3", columnas: ["Foto NV 1 Link", "Foto NV 2 Link", "Foto NV 3 Link"] },
+    { id: "doc", nombre: "Doc PPAL + Fotos 1–10", columnas: ["Doc PPAL", "Foto 1", "Foto 2", "Foto 3", "Foto 4", "Foto 5", "Foto 6", "Foto 7", "Foto 8", "Foto 9", "Foto 10"] },
+    { id: "ent", nombre: "Fotos de entrega 1–3", columnas: ["FOTO 1 ENTREG", "FOTO 2 ENT", "FOTO 3 ENT"] }
+  ];
+  const NOMBRE_COLUMNA = {
+    "Foto NV 1 Link": "Foto NV 1", "Foto NV 2 Link": "Foto NV 2", "Foto NV 3 Link": "Foto NV 3",
+    "Doc PPAL": "Doc PPAL", "FOTO 1 ENTREG": "Entrega 1", "FOTO 2 ENT": "Entrega 2", "FOTO 3 ENT": "Entrega 3"
+  };
+  const nombreCol = c => NOMBRE_COLUMNA[c] || c;
+
+  const estado = { registro: null, pestana: "fotos", bloque: "nv", fotos: [], entrega: [] };
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---------- Avisos y carga ----------
+  function aviso(texto, tipo) {
+    $("aviso").innerHTML = texto ? `<div class="aviso ${tipo || "ok"}">${esc(texto)}</div>` : "";
+    if (texto) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function cargando(mostrar, texto) {
+    $("cargando").style.display = mostrar ? "flex" : "none";
+    if (texto) $("cargandoTexto").textContent = texto;
+  }
+
+  async function llamar(cuerpo) {
+    if (!/^https:\/\/script\.google\.com\//.test(SCRIPT_URL)) throw new Error("Falta configurar la URL de la aplicación (SCRIPT_URL).");
+    const r = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) });
+    if (!r.ok) throw new Error("El servidor respondió " + r.status);
+    return r.json();
+  }
+
+  // ---------- Buscar ----------
+  $("formBuscar").addEventListener("submit", e => { e.preventDefault(); buscar($("numero").value); });
+
+  async function buscar(numero, silencioso) {
+    numero = String(numero || "").trim();
+    if (!numero) { aviso("Escribe un número de NV o de pedido.", "warn"); return; }
+    $("numero").blur();
+    if (!silencioso) aviso("");
+    cargando(true, "Buscando…");
+    try {
+      const r = await llamar({ accion: "buscarRegistro", numero });
+      if (!r.success) { estado.registro = null; pintarRegistro(); aviso(r.message || "No se encontró.", "err"); return; }
+      estado.registro = r.data;
+      estado.fotos = []; estado.entrega = [];
+      pintarRegistro();
+    } catch (e) {
+      aviso("No se pudo buscar: " + e.message, "err");
+    } finally { cargando(false); }
+  }
+
+  function pintarRegistro() {
+    const d = estado.registro;
+    $("inicio").classList.toggle("oculto", !!d);
+    $("registro").classList.toggle("oculto", !d);
+    if (!d) { actualizarPie(); return; }
+    const filas = [
+      ["Cliente", d.cliente], ["Armado por", d.armadoPor], ["Origen", d.origen], ["Vendedor", d.vendedor],
+      ["Envío", [d.tipoEnvio, d.courier].filter(Boolean).join(" · ")], ["Fecha", d.fecha]
+    ].filter(f => f[1]);
+    $("fichaRegistro").innerHTML = `
+      <p class="reg-num">${esc(d.numero)}</p>
+      <p class="reg-sub">${esc(d.tipo)}</p>
+      <div class="datos">${filas.map(f => `<div><b>${esc(f[0])}</b>${esc(f[1])}</div>`).join("")}</div>
+      ${d.yaEntregado
+        ? `<span class="estado ok">✅ Entregado por ${esc(d.entregadoPor)}${d.entregadoEl ? " · " + esc(d.entregadoEl) : ""}</span>`
+        : `<span class="estado pend">⏳ Sin entrega registrada</span>`}`;
+    pintarBloques(); pintarFotos(); pintarActuales(); pintarEntrega(); cambiarPestana(estado.pestana);
+  }
+
+  // ---------- Pestañas ----------
+  $("tabFotos").onclick = () => cambiarPestana("fotos");
+  $("tabEntrega").onclick = () => cambiarPestana("entrega");
+  function cambiarPestana(p) {
+    estado.pestana = p;
+    $("tabFotos").classList.toggle("activo", p === "fotos");
+    $("tabEntrega").classList.toggle("activo", p === "entrega");
+    $("panelFotos").classList.toggle("oculto", p !== "fotos");
+    $("panelEntrega").classList.toggle("oculto", p !== "entrega");
+    actualizarPie();
+  }
+
+  // ---------- Fotos en bloque ----------
+  function columnasDisponibles(bloque) {
+    const disp = (estado.registro && estado.registro.columnasDisponibles) || [];
+    return bloque.columnas.filter(c => disp.includes(c));
+  }
+  function pintarBloques() {
+    $("bloques").innerHTML = BLOQUES.map(b =>
+      `<button type="button" class="chip ${b.id === estado.bloque ? "activo" : ""}" data-b="${b.id}">${esc(b.nombre)}</button>`).join("");
+    $("bloques").querySelectorAll(".chip").forEach(ch => ch.onclick = () => {
+      estado.bloque = ch.dataset.b;
+      reasignar();
+      pintarBloques(); pintarFotos();
+    });
+  }
+  function bloqueActual() { return BLOQUES.find(b => b.id === estado.bloque); }
+
+  /** Vuelve a ordenar las fotos en las columnas del bloque: 1, 2, 3… */
+  function reasignar() {
+    const cols = columnasDisponibles(bloqueActual());
+    estado.fotos.forEach((f, i) => { f.columna = cols[i] || ""; });
+  }
+
+  $("fotosGaleria").addEventListener("change", e => agregarFotos(e.target, "fotos"));
+  $("fotosCamara").addEventListener("change", e => agregarFotos(e.target, "fotos"));
+  $("entregaGaleria").addEventListener("change", e => agregarFotos(e.target, "entrega"));
+  $("entregaCamara").addEventListener("change", e => agregarFotos(e.target, "entrega"));
+
+  async function agregarFotos(input, destino) {
+    const archivos = Array.from(input.files || []);
+    input.value = "";
+    if (!archivos.length) return;
+    cargando(true, archivos.length === 1 ? "Preparando la foto…" : `Preparando ${archivos.length} fotos…`);
+    try {
+      for (const archivo of archivos) {
+        const foto = await achicar(archivo);
+        if (destino === "fotos") {
+          const cols = columnasDisponibles(bloqueActual());
+          const usadas = estado.fotos.map(f => f.columna);
+          foto.columna = cols.find(c => !usadas.includes(c)) || "";
+          estado.fotos.push(foto);
+        } else {
+          if (estado.entrega.length >= 3) { aviso("La entrega lleva como máximo 3 fotos.", "warn"); break; }
+          estado.entrega.push(foto);
+        }
+      }
+    } catch (e) {
+      aviso("No se pudo leer una foto: " + e.message, "err");
+    } finally { cargando(false); }
+    if (destino === "fotos") pintarFotos(); else pintarEntrega();
+  }
+
+  /** Achica la foto (lado mayor 1600 px, JPEG) para que suba rápido. */
+  function achicar(archivo) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(archivo);
+      const img = new Image();
+      img.onload = () => {
+        const escala = Math.min(1, LADO_MAXIMO / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.round(img.naturalWidth * escala), h = Math.round(img.naturalHeight * escala);
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        const dataUrl = canvas.toDataURL("image/jpeg", CALIDAD_JPEG);
+        const base = (archivo.name || "foto").replace(/\.[^.]+$/, "") || "foto";
+        resolve({ vista: dataUrl, base64Data: dataUrl.split(",")[1], mimeType: "image/jpeg", fileName: base + ".jpg" });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(archivo.name || "formato no compatible")); };
+      img.src = url;
+    });
+  }
+
+  function pintarFotos() {
+    const cols = columnasDisponibles(bloqueActual());
+    const actuales = (estado.registro && estado.registro.fotos) || {};
+    const conteo = {};
+    estado.fotos.forEach(f => { if (f.columna) conteo[f.columna] = (conteo[f.columna] || 0) + 1; });
+    $("listaFotos").innerHTML = estado.fotos.map((f, i) => {
+      const repetida = f.columna && conteo[f.columna] > 1;
+      const nota = !f.columna ? `<div class="nota err">No queda columna libre en este grupo: quítala o cambia de grupo.</div>`
+        : repetida ? `<div class="nota err">Hay dos fotos para ${esc(nombreCol(f.columna))}.</div>`
+        : actuales[f.columna] ? `<div class="nota">Reemplaza la ${esc(nombreCol(f.columna))} actual.</div>` : "";
+      return `<div class="item">
+        <img src="${f.vista}" alt="">
+        <div>
+          <select data-i="${i}">
+            <option value="">— Columna —</option>
+            ${cols.map(c => `<option value="${esc(c)}" ${c === f.columna ? "selected" : ""}>${esc(nombreCol(c))}${actuales[c] ? " (tiene foto)" : ""}</option>`).join("")}
+          </select>
+          ${nota}
+        </div>
+        <button type="button" class="quitar" data-q="${i}" aria-label="Quitar">✕</button>
+      </div>`;
+    }).join("");
+    $("listaFotos").querySelectorAll("select").forEach(s => s.onchange = () => { estado.fotos[+s.dataset.i].columna = s.value; pintarFotos(); });
+    $("listaFotos").querySelectorAll(".quitar").forEach(b => b.onclick = () => { estado.fotos.splice(+b.dataset.q, 1); pintarFotos(); });
+    actualizarPie();
+  }
+
+  function pintarActuales() {
+    const d = estado.registro; if (!d) return;
+    const grupos = [
+      ["Fotos NV", ["Foto NV 1 Link", "Foto NV 2 Link", "Foto NV 3 Link"]],
+      ["Doc PPAL y fotos", ["Doc PPAL", "Foto 1", "Foto 2", "Foto 3", "Foto 4", "Foto 5", "Foto 6", "Foto 7", "Foto 8", "Foto 9", "Foto 10"]],
+      ["Entrega", ["FOTO 1 ENTREG", "FOTO 2 ENT", "FOTO 3 ENT"]]
+    ];
+    $("fotosActuales").innerHTML = grupos.map(([titulo, cols]) => {
+      const visibles = cols.filter(c => (d.columnasDisponibles || []).includes(c));
+      const conFoto = visibles.filter(c => d.fotos[c]);
+      // Grupos grandes: solo las que tienen foto (si no hay ninguna, se dice).
+      const mostrar = cols.length > 3 ? conFoto : visibles;
+      if (!mostrar.length) return `<div class="grupo-fotos"><h3>${esc(titulo)}</h3><p class="ayuda" style="margin:0">Sin fotos.</p></div>`;
+      return `<div class="grupo-fotos"><h3>${esc(titulo)}</h3><div class="miniaturas">${mostrar.map(c => {
+        const f = d.fotos[c];
+        if (!f) return `<div class="mini vacia"><div class="img">＋</div><div class="t">${esc(nombreCol(c))}</div></div>`;
+        const mini = f.id ? `<img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w240" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('🖼️'))">` : "🖼️";
+        return `<a class="mini" href="${esc(f.url)}" target="_blank" rel="noopener"><div class="img">${mini}</div><div class="t">${esc(nombreCol(c))}</div></a>`;
+      }).join("")}</div></div>`;
+    }).join("");
+  }
+
+  // ---------- Entrega ----------
+  try { $("entregadoPor").value = localStorage.getItem("fe_entregadoPor") || ""; } catch (e) {}
+
+  function pintarEntrega() {
+    const d = estado.registro; if (!d) return;
+    $("cardEntrega").classList.toggle("oculto", !!d.yaEntregado);
+    $("cardEntregado").classList.toggle("oculto", !d.yaEntregado);
+    if (d.yaEntregado) {
+      $("cardEntregado").innerHTML = `<h2>✅ Ya entregado</h2>
+        <div class="datos"><div><b>Entregado por</b>${esc(d.entregadoPor)}</div><div><b>Recibido por</b>${esc(d.recibidoPor || "—")}</div>
+        <div><b>Fecha</b>${esc(d.entregadoEl || "—")}</div></div>
+        <p class="ayuda" style="margin-top:12px">Para cambiar una foto de la entrega usa la pestaña Fotos → "Fotos de entrega 1–3".</p>`;
+    }
+    $("listaEntrega").innerHTML = estado.entrega.map((f, i) => `<div class="item">
+      <img src="${f.vista}" alt=""><div><b>Foto ${i + 1}</b>${i === 0 ? '<div class="ayuda" style="margin:2px 0 0">Obligatoria</div>' : ""}</div>
+      <button type="button" class="quitar" data-q="${i}" aria-label="Quitar">✕</button></div>`).join("");
+    $("listaEntrega").querySelectorAll(".quitar").forEach(b => b.onclick = () => { estado.entrega.splice(+b.dataset.q, 1); pintarEntrega(); });
+    actualizarPie();
+  }
+  ["entregadoPor", "recibidoPor"].forEach(id => $(id).addEventListener("input", actualizarPie));
+
+  // ---------- Botón inferior ----------
+  function actualizarPie() {
+    const d = estado.registro;
+    let texto = "", visible = false, habilitado = false;
+    if (d && estado.pestana === "fotos" && estado.fotos.length) {
+      visible = true;
+      const ok = estado.fotos.every(f => f.columna) && new Set(estado.fotos.map(f => f.columna)).size === estado.fotos.length;
+      habilitado = ok;
+      texto = `⬆️ Subir ${estado.fotos.length} foto${estado.fotos.length === 1 ? "" : "s"}`;
+    } else if (d && estado.pestana === "entrega" && !d.yaEntregado) {
+      visible = true;
+      habilitado = estado.entrega.length > 0 && $("entregadoPor").value.trim() && $("recibidoPor").value.trim();
+      texto = "💾 Guardar entrega";
+    }
+    $("pie").style.display = visible ? "block" : "none";
+    $("btnGuardar").textContent = texto;
+    $("btnGuardar").disabled = !habilitado;
+  }
+
+  $("btnGuardar").onclick = async () => {
+    const d = estado.registro; if (!d) return;
+    if (estado.pestana === "fotos") {
+      cargando(true, `Subiendo ${estado.fotos.length} foto${estado.fotos.length === 1 ? "" : "s"}…`);
+      try {
+        const r = await llamar({ accion: "actualizarFotos", numero: d.numero,
+          fotos: estado.fotos.map(f => ({ columna: f.columna, fileName: f.fileName, mimeType: f.mimeType, base64Data: f.base64Data })) });
+        if (!r.success) { aviso(r.message || "No se pudieron guardar las fotos.", "err"); return; }
+        estado.fotos = [];
+        await buscar(d.numero, true);
+        aviso(r.message, "ok");
+      } catch (e) { aviso("No se pudieron subir las fotos: " + e.message, "err"); }
+      finally { cargando(false); }
+    } else {
+      const entregadoPor = $("entregadoPor").value.trim(), recibidoPor = $("recibidoPor").value.trim();
+      try { localStorage.setItem("fe_entregadoPor", entregadoPor); } catch (e) {}
+      cargando(true, "Guardando la entrega…");
+      try {
+        const r = await llamar({ accion: "registrarEntrega", numero: d.numero, entregadoPor, recibidoPor,
+          fotos: estado.entrega.map(f => ({ fileName: f.fileName, mimeType: f.mimeType, base64Data: f.base64Data })) });
+        if (!r.success) { aviso(r.message || "No se pudo guardar la entrega.", "err"); return; }
+        estado.entrega = []; $("recibidoPor").value = "";
+        await buscar(d.numero, true);
+        aviso(r.message, "ok");
+      } catch (e) { aviso("No se pudo guardar la entrega: " + e.message, "err"); }
+      finally { cargando(false); }
+    }
+  };
+
+  // ?n=34712 abre directo ese registro.
+  const inicial = new URLSearchParams(location.search).get("n");
+  if (inicial) { $("numero").value = inicial; buscar(inicial); }
+</script>
+</body>
+</html>
