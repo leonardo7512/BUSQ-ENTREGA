@@ -4,7 +4,8 @@
 // ===================================================================
 // Escribe en el libro "Log REG V2" (pestaña "Registros").
 //
-// Novedades v4.0 (la página nueva está en GitHub: BUSQ-ENTREGA/fotos-entregas.html):
+// Novedades v4.0 — la página nueva es Index.html (la misma de GitHub: BUSQ-ENTREGA/fotos-entregas.html).
+//   El link de siempre (…/exec) muestra la página nueva; también abre directo un registro con …/exec?n=34712.
 //   • doPost con las acciones que usa la página de GitHub:
 //       - buscarRegistro   → datos del registro y sus fotos actuales.
 //       - actualizarFotos  → sube VARIAS fotos de una vez (Foto NV 1-3, Doc PPAL,
@@ -20,8 +21,8 @@
 //     se mandan a la papelera (no quedan sueltas en "Fotos NV").
 //   • "Cliente" y "Armado por" se leen de las columnas reales (CLIENTE, ARMADO POR).
 //
-// Sigue funcionando la página antigua (Index.html, doGet) y la función
-// processPhotoUpdate() que usa.
+// Las funciones de la página antigua (processPhotoUpdate, searchRecordForDelivery,
+// processDeliveryUpdate) siguen funcionando, ya corregidas.
 // ===================================================================
 
 // --- CONFIGURACIÓN PRINCIPAL ---
@@ -64,27 +65,41 @@ const COLUMNAS_BUSQUEDA = 12;
 
 
 // ===================================================================
-// PÁGINA ANTIGUA (Index.html) — se mantiene
+// PÁGINA (Index.html) — el link de siempre
 // ===================================================================
 
 function doGet(e) {
-  Logger.log("Solicitud doGet recibida. Parámetros: " + JSON.stringify(e.parameter));
-  return HtmlService.createTemplateFromFile('Index')
-    .evaluate()
-    .setTitle('Sistema de Fotos y Entregas v3.0')
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('Fotos y Entregas v4.0')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
 
 // ===================================================================
-// PUNTO DE ENTRADA PARA GITHUB Y SCRIPTABLE
+// PUNTO DE ENTRADA: Index.html (google.script.run), GitHub y Scriptable (doPost)
 // ===================================================================
+
+/** Lo llama Index.html con google.script.run. Mismas acciones que doPost. */
+function apiFotosEntregas(body) {
+  return ejecutarAccion_(body || {});
+}
 
 function doPost(e) {
   let respuesta;
   try {
-    const body = JSON.parse(e.postData.contents);
+    respuesta = ejecutarAccion_(JSON.parse(e.postData.contents));
+  } catch (err) {
+    Logger.log("ERROR en doPost: " + err + "\n" + (err && err.stack));
+    respuesta = { status: 'error', success: false, message: `Error interno: ${err.message || err}` };
+  }
+  return ContentService.createTextOutput(JSON.stringify(respuesta))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function ejecutarAccion_(body) {
+  let respuesta;
+  try {
     const accion = body.accion || body.action;
 
     if (accion === 'buscarRegistro') {
@@ -111,11 +126,10 @@ function doPost(e) {
       respuesta = { status: 'error', success: false, message: `Acción no reconocida: ${accion || '(sin especificar)'}` };
     }
   } catch (err) {
-    Logger.log("ERROR en doPost: " + err + "\n" + (err && err.stack));
+    Logger.log("ERROR en ejecutarAccion_: " + err + "\n" + (err && err.stack));
     respuesta = { status: 'error', success: false, message: `Error interno: ${err.message || err}` };
   }
-  return ContentService.createTextOutput(JSON.stringify(respuesta))
-    .setMimeType(ContentService.MimeType.JSON);
+  return respuesta;
 }
 
 
